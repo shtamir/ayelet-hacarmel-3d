@@ -24,8 +24,17 @@ import { NearbyProjector } from './NearbyProjector';
 import { t } from '../i18n/translations';
 import { PhotoRenderPass } from './PhotoRenderPass';
 import type { PhotoReference } from '../lib/photoMatch';
+import { SceneErrorBoundary } from './SceneErrorBoundary';
 
 const NO_TREES: TreeTuple[] = [];
+
+function supportsWebGl() {
+  if (typeof document === 'undefined') return true;
+  try {
+    const canvas = document.createElement('canvas');
+    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl'));
+  } catch { return false; }
+}
 
 interface SceneCanvasProps {
   meta: SceneMetadata;
@@ -193,21 +202,26 @@ function SceneContents({
 export function SceneCanvas(props: SceneCanvasProps) {
   const lang = useAppStore((s) => s.lang);
   const [contextLost, setContextLost] = useState(false);
-  if (contextLost) {
-    return (
-      <div className="w-full h-full flex flex-col items-center justify-center bg-slate-950 text-slate-200 p-6 text-center gap-4">
-        <p className="text-sm max-w-xs">{t(lang, 'webglLost')}</p>
+  const [unsupported] = useState(() => !supportsWebGl());
+  const fallback = (reason: 'lost' | 'unavailable') => (
+    <div className="w-full h-full flex flex-col items-center justify-center bg-slate-950 text-slate-200 p-6 text-center gap-3" role="status" aria-live="polite">
+      <div className="rounded-2xl border border-slate-700 bg-slate-900/80 p-5 max-w-sm shadow-2xl">
+        <p className="text-sm font-semibold">{reason === 'lost' ? t(lang, 'webglLost') : t(lang, 'webglUnavailable')}</p>
+        <p className="mt-2 text-xs leading-relaxed text-slate-400">{t(lang, 'webglFallbackNote')}</p>
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold"
+          className="mt-4 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold cursor-pointer"
         >
           {t(lang, 'reloadBtn')}
         </button>
       </div>
-    );
-  }
+    </div>
+  );
+  if (contextLost) return fallback('lost');
+  if (unsupported) return fallback('unavailable');
   return (
+    <SceneErrorBoundary fallback={fallback('unavailable')}>
     <Canvas
       shadows
       dpr={props.isMobile ? [1, 1.5] : [1, 2]}
@@ -229,5 +243,6 @@ export function SceneCanvas(props: SceneCanvasProps) {
     >
       <SceneContents {...props} />
     </Canvas>
+    </SceneErrorBoundary>
   );
 }

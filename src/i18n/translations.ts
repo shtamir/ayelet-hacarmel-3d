@@ -23,6 +23,8 @@ export const TRANSLATIONS = {
     resetNorth: 'איפוס צפון',
     loadingScene: 'טוען מודל תלת־ממדי וטופוגרפיה...',
     webglLost: 'חיבור הגרפיקה (WebGL) התנתק. טען מחדש את התצוגה.',
+    webglUnavailable: 'התצוגה התלת־ממדית אינה זמינה בדפדפן או במכשיר הזה.',
+    webglFallbackNote: 'אפשר עדיין להשתמש בבחירת הדירות ובפרטי המודל. להצגת תלת־ממד נסה לטעון מחדש, לעדכן דפדפן או להפעיל האצת חומרה.',
     reloadBtn: 'טען מחדש',
     // Tabs
     tabExplore: 'פרויקט 1961',
@@ -199,6 +201,8 @@ export const TRANSLATIONS = {
     resetNorth: 'Reset North',
     loadingScene: 'Loading 3D terrain & architectural model...',
     webglLost: 'WebGL graphics context was lost. Please reload the 3D view.',
+    webglUnavailable: 'The 3D view is unavailable in this browser or on this device.',
+    webglFallbackNote: 'You can still use apartment selection and model details. To see 3D, reload, update the browser, or enable hardware acceleration.',
     reloadBtn: 'Reload',
     // Tabs
     tabExplore: 'Project 1961',
