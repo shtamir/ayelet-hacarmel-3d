@@ -11,12 +11,14 @@ const words = {
     save: 'Save', view: 'View', proposedView: 'Proposed view', replace: 'Replace', clear: 'Clear', empty: 'Not saved', missing: 'Unavailable',
     help: 'Choose a plot and floor, then save A or B. Tap a saved balcony to switch without turning. Changing plan clears both.',
     choose: 'Choose plot / floor · both projects', current: 'Current slot',
+    floor: 'Floor', rooms: 'Rooms', area: 'Est. net', terrace: 'Terrace', aspect: 'Main aspect', elevation: 'Elevation',
   },
   he: {
     compare: 'השוואה', group: 'השוואת שתי מרפסות במודל', edit: 'ניהול השוואת מרפסות',
     save: 'שמירת', view: 'הצגת', proposedView: 'מבט מוצע', replace: 'החלפת', clear: 'ניקוי', empty: 'טרם נשמרה', missing: 'לא זמינה',
     help: 'בוחרים מגרש וקומה ושומרים ב־A או ב־B. לחיצה על מרפסת שמורה מחליפה מרפסת בלי לסובב את המבט. שינוי תרחיש מנקה את שתיהן.',
     choose: 'בחירת מגרש / קומה · שתי ההגרלות', current: 'הדירה הנוכחית',
+    floor: 'קומה', rooms: 'חדרים', area: 'שטח משוער', terrace: 'מרפסת', aspect: 'כיוון עיקרי', elevation: 'גובה',
   },
 };
 
@@ -69,6 +71,19 @@ export function BalconyComparison({ apt, plots, balcony = false }: {
             onClick={() => apt && save(letter, apt)}>{text.replace} <bdi>{letter}</bdi></button>
             <button type="button" onClick={() => clear(letter)}>{text.clear} <bdi>{letter}</bdi></button></>}
         </div>)}
+      {entries.some(entry => entry.resolved) && <div className="ab-scorecards" aria-label={lang === 'he' ? 'סיכום השוואת הדירות' : 'Apartment comparison summary'}>
+        {entries.map(({ letter, resolved }) => resolved && <section key={letter} className="ab-scorecard">
+          <header><bdi>{letter}</bdi><span>{label(resolved)}</span></header>
+          <dl>
+            <div><dt>{text.floor}</dt><dd><bdi>{resolved.floor}</bdi></dd></div>
+            <div><dt>{text.rooms}</dt><dd><bdi>{resolved.est_rooms}</bdi></dd></div>
+            <div><dt>{text.area}</dt><dd><bdi>{resolved.est_net_sqm_band}</bdi> m²</dd></div>
+            <div><dt>{text.terrace}</dt><dd>~<bdi>{resolved.terrace_depth_m}</bdi> m</dd></div>
+            <div><dt>{text.aspect}</dt><dd><bdi>{resolved.primary_aspect}</bdi></dd></div>
+            <div><dt>{text.elevation}</dt><dd>~<bdi>{Math.round(resolved.elevation_asl_m)}</bdi> ASL</dd></div>
+          </dl>
+        </section>)}
+      </div>}
       {balcony && apt && <button type="button" className="ab-browse" onClick={() => browse(apt)}>{text.choose}</button>}
     </div>
   </section>;

@@ -28,4 +28,13 @@
 .ab-manage { display: flex; align-items: center; gap: 4px; min-height: 24px; }
 .ab-manage span { flex: 1; }
 .ab-browse { width: 100%; text-decoration: underline; }
+.ab-scorecards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; margin-top: 7px; }
+.ab-scorecard { padding: 7px; border: 1px solid color-mix(in srgb, var(--color-slate-500) 45%, transparent); border-radius: 9px; background: color-mix(in srgb, var(--color-slate-950) 58%, transparent); }
+.ab-scorecard header { display: flex; align-items: start; gap: 5px; margin-bottom: 5px; color: var(--color-sky-100); font-size: 10px; font-weight: 700; line-height: 1.25; }
+.ab-scorecard header bdi { display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 99px; background: var(--color-sky-500); color: var(--color-slate-950); flex: 0 0 auto; }
+.ab-scorecard dl { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0; }
+.ab-scorecard dl > div { min-width: 0; }
+.ab-scorecard dt { color: var(--color-slate-400); font-size: 9px; }
+.ab-scorecard dd { margin: 0; color: var(--color-slate-200); font-size: 10px; line-height: 1.2; overflow-wrap: anywhere; }
+@media (max-width: 360px) { .ab-scorecards { grid-template-columns: 1fr; } }
 .balcony-dock-wrap.ab-dock-stack { flex-direction: column; align-items: center; gap: 4px; }
