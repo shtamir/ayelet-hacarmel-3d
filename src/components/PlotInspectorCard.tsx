@@ -9,6 +9,7 @@ import { balconyCopy } from '../i18n/balcony';
 import { balconyEntrySlot } from '../lib/balcony';
 import { ConfidenceBadge } from './ConfidenceBadge';
 import { ApartmentProximity } from './ApartmentProximity';
+import { ApartmentCostEstimate } from './ApartmentCostEstimate';
 import { nearbyViewAllowed } from '../lib/nearby';
 import './balconyExplorer.css';
 
@@ -202,6 +203,7 @@ function Inspector({ plots, plot, projectData, is1960, isMobile, returnTo, fromB
               {shortlistAptIds.includes(selectedApt.id) ? (lang === 'he' ? 'נשמרה למועדפים' : 'Saved to shortlist') : (lang === 'he' ? 'שמור למועדפים' : 'Save to shortlist')}
             </button>
             <ApartmentProximity apt={selectedApt} plots={plots} lang={lang} />
+            <ApartmentCostEstimate apt={selectedApt} project={projectData} lang={lang} />
           </div>
         )}
 
