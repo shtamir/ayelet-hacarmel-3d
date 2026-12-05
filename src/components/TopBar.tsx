@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Compass, Mountain, Navigation, SlidersHorizontal } from 'lucide-react';
+import { Compass, Mountain, Navigation, Search, SlidersHorizontal } from 'lucide-react';
 import type { CameraPresetId, ProjectScope } from '../types';
 import { useAppStore } from '../store/useAppStore';
 import { LightingPill } from './LightingPill';
@@ -28,6 +28,8 @@ export function TopBar({ isMobile, onCopyShareUrl }: TopBarProps) {
   const setCameraPreset = useAppStore((s) => s.setCameraPreset);
   const toolsOpen = useAppStore((s) => s.toolsOpen);
   const setToolsOpen = useAppStore((s) => s.setToolsOpen);
+  const finderOpen = useAppStore((s) => s.finderOpen);
+  const setFinderOpen = useAppStore((s) => s.setFinderOpen);
   const nearbyAllowed = useAppStore(nearbyViewAllowed);
   const nearbyOpen = useAppStore(s => s.nearbyPanelOpen);
   const openNearby = useAppStore(s => s.openNearby);
@@ -57,6 +59,7 @@ export function TopBar({ isMobile, onCopyShareUrl }: TopBarProps) {
   ];
   const projectLabel = he ? 'בחירת פרויקט' : 'Choose project';
   const toolsLabel = he ? 'כלים' : 'Tools';
+  const finderLabel = he ? 'חיפוש דירה' : 'Find an apartment';
   return (
     <header className="scene-nav fixed top-0 inset-x-0 z-30 safe-top pointer-events-none">
       <div className="scene-nav-layout">
@@ -95,6 +98,12 @@ export function TopBar({ isMobile, onCopyShareUrl }: TopBarProps) {
             {nearbyAllowed && cameraPreset === 'overview' && <button type="button" id="nearby-open-map"
               className="scene-control" aria-expanded={nearbyOpen} aria-haspopup="dialog"
               onClick={() => nearbyOpen ? closeNearby() : openNearby('map')}>{he ? 'בסביבה' : 'Nearby'}</button>}
+            <button type="button" id="apartment-finder-toggle" className="scene-control" aria-expanded={finderOpen}
+              aria-controls="apartment-finder" aria-label={finderLabel} title={finderLabel}
+              onClick={() => setFinderOpen(!finderOpen)}>
+              <Search aria-hidden="true" size={16} />
+              {!isMobile && (he ? 'דירה' : 'Find')}
+            </button>
             <button type="button" id="scene-tools-toggle" className="scene-control" aria-expanded={toolsOpen}
               aria-label={toolsLabel} title={toolsLabel} onClick={() => setToolsOpen(!toolsOpen)}>
               <SlidersHorizontal aria-hidden="true" size={16} />

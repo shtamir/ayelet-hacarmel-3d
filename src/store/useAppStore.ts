@@ -74,6 +74,7 @@ interface AppState {
   sectionId: string;
   sectionZ: number;
   toolsOpen: boolean;
+  finderOpen: boolean;
   nearbyEnabled: boolean;
   nearbyPanelOpen: boolean;
   nearbyReturnState: {selectedPlot:string | null; selectedAptId:string | null; cameraPreset:CameraPresetId} | null;
@@ -117,6 +118,7 @@ interface AppState {
   selectSection: (sectionId: string, z3js: number) => void;
   setSectionZ: (z3js: number) => void;
   setToolsOpen: (open: boolean) => void;
+  setFinderOpen: (open: boolean) => void;
   setToolsTab: (tab: SidebarTab) => void;
   setHelpOpen: (open: boolean) => void;
   setProvenanceOpen: (open: boolean) => void;
@@ -236,6 +238,7 @@ export const useAppStore = create<AppState>((set) => ({
   sectionId: initialUrl.section?.id ?? 'sec-6-6',
   sectionZ: initialUrl.section?.z ?? 246.7,
   toolsOpen: false,
+  finderOpen: false,
   nearbyEnabled: savedNearby() && initialUrl.nearbyEnabled !== false,
   nearbyPanelOpen: false,
   nearbyReturnState:null,
@@ -400,6 +403,10 @@ export const useAppStore = create<AppState>((set) => ({
     })),
   setSectionZ: (sectionZ) => set({ sectionZ }),
   setToolsOpen: (toolsOpen) => set((s) => ({ toolsOpen, ...(toolsOpen && dismissNearby), helpOpen: toolsOpen ? false : s.helpOpen })),
+  setFinderOpen: (finderOpen) => set((s) => finderOpen === s.finderOpen ? s : ({
+    finderOpen,
+    ...(finderOpen && { toolsOpen:false, helpOpen:false, ...dismissNearby }),
+  })),
   setToolsTab: (toolsTab) => set({ toolsTab, toolsOpen: true, ...dismissNearby }),
   setHelpOpen: (helpOpen) => set((s) => ({ helpOpen, ...(helpOpen && dismissNearby), toolsOpen: helpOpen ? false : s.toolsOpen })),
   setProvenanceOpen: (provenanceOpen) => set({ provenanceOpen, ...(provenanceOpen && dismissNearby) }),

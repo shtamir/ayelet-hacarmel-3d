@@ -23,6 +23,7 @@ import { BalconyHud } from './components/BalconyHud';
 import { ProvenanceModal } from './components/ProvenanceModal';
 import { NearbyPanel } from './components/NearbyPanel';
 import { NearbyLabelsOverlay } from './components/NearbyLabelsOverlay';
+import { ApartmentFinder } from './components/ApartmentFinder';
 import { nearbyViewAllowed } from './lib/nearby';
 import { useNearbyDirectory } from './lib/useNearbyDirectory';
 import type { PhotoReference } from './lib/photoMatch';
@@ -230,6 +231,9 @@ export function App() {
 
       {/* Compact Focused Plot & Floor Card (works seamlessly for 1961, 1960, or Both) */}
       <PlotInspectorCard p1961={activeP1961} p1960={activeP1960} isMobile={isMobile} />
+
+      {/* Search apartments across both lottery projects by practical buyer criteria. */}
+      <ApartmentFinder plots={combinedProjects.plots} isMobile={isMobile} />
 
       {/* On-Demand Unified Tools Drawer (Layers, Sun, Section, Sources — hidden by default) */}
       <ToolsDrawer meta={activeMeta} isMobile={isMobile} onPhotoStudy={() => {setPhotoAir('clear');setStudyOpen(true);}} />
