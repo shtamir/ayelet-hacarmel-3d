@@ -24,6 +24,7 @@ import { ProvenanceModal } from './components/ProvenanceModal';
 import { NearbyPanel } from './components/NearbyPanel';
 import { NearbyLabelsOverlay } from './components/NearbyLabelsOverlay';
 import { ApartmentFinder } from './components/ApartmentFinder';
+import { ShortlistDrawer } from './components/ShortlistDrawer';
 import { nearbyViewAllowed } from './lib/nearby';
 import { useNearbyDirectory } from './lib/useNearbyDirectory';
 import type { PhotoReference } from './lib/photoMatch';
@@ -234,6 +235,7 @@ export function App() {
 
       {/* Search apartments across both lottery projects by practical buyer criteria. */}
       <ApartmentFinder plots={combinedProjects.plots} isMobile={isMobile} />
+      <ShortlistDrawer plots={combinedProjects.plots} isMobile={isMobile} />
 
       {/* On-Demand Unified Tools Drawer (Layers, Sun, Section, Sources — hidden by default) */}
       <ToolsDrawer meta={activeMeta} isMobile={isMobile} onPhotoStudy={() => {setPhotoAir('clear');setStudyOpen(true);}} />

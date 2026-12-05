@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
-import { ArrowDown, ArrowUp, Eye, Hand, Mountain, Waves, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Bookmark, Eye, Hand, Mountain, Waves, X } from 'lucide-react';
 import type { ApartmentSlot, Language, Plot1961, Project1961Data } from '../types';
 import { useAppStore } from '../store/useAppStore';
 import { t } from '../i18n/translations';
@@ -41,6 +41,8 @@ function BalconyControls({ plots, plot, apt, west, hintSeen }: {
   const sightline = useAppStore((s) => s.sightline);
   const frame = useAppStore(s => s.sightlineFrame);
   const proposed = useAppStore(s => s.terrainMode === 'proposed');
+  const shortlistAptIds = useAppStore(s => s.shortlistAptIds);
+  const toggleShortlistApt = useAppStore(s => s.toggleShortlistApt);
   const exitRef = useRef<HTMLButtonElement>(null);
   const [activeTool, setActiveTool] = useState<Tool>(west ? 'sea' : 'carmel');
   useEffect(() => { exitRef.current?.focus({ preventScroll: true }); }, []);
@@ -86,6 +88,11 @@ function BalconyControls({ plots, plot, apt, west, hintSeen }: {
             {rays && proposed ? <SeaViewReadout lang={lang} result={rays} frame={frame} /> :
               <span className="balcony-rays">{proposed ? copy.noEstimate : t(lang,'seaExisting')}</span>}
           </div>
+          <button type="button" className="balcony-exit" onClick={() => toggleShortlistApt(apt.id)} aria-pressed={shortlistAptIds.includes(apt.id)}
+            title={shortlistAptIds.includes(apt.id) ? (lang === 'he' ? 'הוסרה מהמועדפים' : 'Remove from shortlist') : (lang === 'he' ? 'שמור למועדפים' : 'Save to shortlist')}
+            aria-label={shortlistAptIds.includes(apt.id) ? (lang === 'he' ? 'הוסרה מהמועדפים' : 'Remove from shortlist') : (lang === 'he' ? 'שמור למועדפים' : 'Save to shortlist')}>
+            <Bookmark aria-hidden="true" fill={shortlistAptIds.includes(apt.id) ? 'currentColor' : 'none'} /><span>{lang === 'he' ? 'שמור' : 'Save'}</span>
+          </button>
           <CopyViewAction className="balcony-exit"/>
           <button type="button" ref={exitRef} className="balcony-exit" onClick={() => setCameraPreset('west_uphill')}
             title={t(lang, 'exitBalcony')} aria-label={t(lang, 'exitBalcony')} aria-keyshortcuts="Escape">

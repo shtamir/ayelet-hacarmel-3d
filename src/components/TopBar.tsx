@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Compass, Mountain, Navigation, Search, SlidersHorizontal } from 'lucide-react';
+import { Bookmark, Compass, Mountain, Navigation, Search, SlidersHorizontal } from 'lucide-react';
 import type { CameraPresetId, ProjectScope } from '../types';
 import { useAppStore } from '../store/useAppStore';
 import { LightingPill } from './LightingPill';
@@ -30,6 +30,9 @@ export function TopBar({ isMobile, onCopyShareUrl }: TopBarProps) {
   const setToolsOpen = useAppStore((s) => s.setToolsOpen);
   const finderOpen = useAppStore((s) => s.finderOpen);
   const setFinderOpen = useAppStore((s) => s.setFinderOpen);
+  const shortlistOpen = useAppStore((s) => s.shortlistOpen);
+  const shortlistCount = useAppStore((s) => s.shortlistAptIds.length);
+  const setShortlistOpen = useAppStore((s) => s.setShortlistOpen);
   const nearbyAllowed = useAppStore(nearbyViewAllowed);
   const nearbyOpen = useAppStore(s => s.nearbyPanelOpen);
   const openNearby = useAppStore(s => s.openNearby);
@@ -60,6 +63,7 @@ export function TopBar({ isMobile, onCopyShareUrl }: TopBarProps) {
   const projectLabel = he ? 'בחירת פרויקט' : 'Choose project';
   const toolsLabel = he ? 'כלים' : 'Tools';
   const finderLabel = he ? 'חיפוש דירה' : 'Find an apartment';
+  const shortlistLabel = he ? 'המועדפים שלי' : 'My shortlist';
   return (
     <header className="scene-nav fixed top-0 inset-x-0 z-30 safe-top pointer-events-none">
       <div className="scene-nav-layout">
@@ -103,6 +107,13 @@ export function TopBar({ isMobile, onCopyShareUrl }: TopBarProps) {
               onClick={() => setFinderOpen(!finderOpen)}>
               <Search aria-hidden="true" size={16} />
               {!isMobile && (he ? 'דירה' : 'Find')}
+            </button>
+            <button type="button" id="shortlist-toggle" className="scene-control" aria-expanded={shortlistOpen}
+              aria-controls="apartment-shortlist" aria-label={shortlistLabel} title={shortlistLabel}
+              onClick={() => setShortlistOpen(!shortlistOpen)}>
+              <Bookmark aria-hidden="true" size={16} fill={shortlistCount ? 'currentColor' : 'none'} />
+              {!isMobile && <span>{he ? 'שמורות' : 'Saved'}</span>}
+              {shortlistCount > 0 && <bdi className="text-[10px] text-amber-200">{shortlistCount}</bdi>}
             </button>
             <button type="button" id="scene-tools-toggle" className="scene-control" aria-expanded={toolsOpen}
               aria-label={toolsLabel} title={toolsLabel} onClick={() => setToolsOpen(!toolsOpen)}>

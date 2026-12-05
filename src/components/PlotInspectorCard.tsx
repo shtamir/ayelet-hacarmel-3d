@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
-import { ChevronDown, Eye, Sunset, X } from 'lucide-react';
+import { Bookmark, ChevronDown, Eye, Sunset, X } from 'lucide-react';
 import { SeaViewReadout } from './SeaViewReadout';
 import { BalconyComparison } from './BalconyComparison';
 import type { Plot1961, Project1961Data } from '../types';
@@ -56,6 +56,8 @@ function Inspector({ plots, plot, projectData, is1960, isMobile, returnTo, fromB
   const setLightingMood = useAppStore((s) => s.setLightingMood);
   const setProvenanceOpen = useAppStore((s) => s.setProvenanceOpen);
   const openNearby = useAppStore(s => s.openNearby);
+  const shortlistAptIds = useAppStore(s => s.shortlistAptIds);
+  const toggleShortlistApt = useAppStore(s => s.toggleShortlistApt);
   const nearbyAllowed = useAppStore(nearbyViewAllowed);
   const nearbyOpen = useAppStore(s => s.nearbyPanelOpen);
   const [expanded, setExpanded] = useState(false);
@@ -191,6 +193,13 @@ function Inspector({ plots, plot, projectData, is1960, isMobile, returnTo, fromB
                 {copy.terrace} <bdi dir="ltr">~{selectedApt.terrace_depth_m}</bdi> {t(lang, 'metersShort')}
               </span>
             </div>
+            <button type="button" onClick={() => toggleShortlistApt(selectedApt.id)} aria-pressed={shortlistAptIds.includes(selectedApt.id)}
+              className={`w-full min-h-9 rounded-lg border text-[11px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
+                shortlistAptIds.includes(selectedApt.id) ? 'bg-amber-400/15 border-amber-300/60 text-amber-100' : 'bg-slate-900/60 border-slate-600 text-slate-200 hover:border-amber-300/70'
+              }`}>
+              <Bookmark className="w-3.5 h-3.5" aria-hidden="true" fill={shortlistAptIds.includes(selectedApt.id) ? 'currentColor' : 'none'} />
+              {shortlistAptIds.includes(selectedApt.id) ? (lang === 'he' ? 'נשמרה למועדפים' : 'Saved to shortlist') : (lang === 'he' ? 'שמור למועדפים' : 'Save to shortlist')}
+            </button>
           </div>
         )}
 

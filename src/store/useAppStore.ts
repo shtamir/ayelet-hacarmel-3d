@@ -75,6 +75,8 @@ interface AppState {
   sectionZ: number;
   toolsOpen: boolean;
   finderOpen: boolean;
+  shortlistOpen: boolean;
+  shortlistAptIds: string[];
   nearbyEnabled: boolean;
   nearbyPanelOpen: boolean;
   nearbyReturnState: {selectedPlot:string | null; selectedAptId:string | null; cameraPreset:CameraPresetId} | null;
@@ -119,6 +121,9 @@ interface AppState {
   setSectionZ: (z3js: number) => void;
   setToolsOpen: (open: boolean) => void;
   setFinderOpen: (open: boolean) => void;
+  setShortlistOpen: (open: boolean) => void;
+  toggleShortlistApt: (aptId: string) => void;
+  clearShortlist: () => void;
   setToolsTab: (tab: SidebarTab) => void;
   setHelpOpen: (open: boolean) => void;
   setProvenanceOpen: (open: boolean) => void;
@@ -128,6 +133,7 @@ interface AppState {
 const initialUrl = typeof window !== 'undefined' ? decodeUrlState(window.location.search) : {};
 const hasDeepLink = Boolean(initialUrl.project || initialUrl.plot || initialUrl.apt || initialUrl.view || initialUrl.pose || initialUrl.pin);
 const NEARBY_KEY = 'ayelet-nearby-v1';
+const SHORTLIST_KEY = 'ayelet-shortlist-v1';
 const dismissNearby = {nearbyPanelOpen:false, nearbyReturnState:null, hoveredPlaceId:null, pendingSharedPin:null};
 export function openedNearbyGuide(s: AppState, nearbyOpener: AppState['nearbyOpener']) {
   return { nearbyPanelOpen:true, nearbyEnabled:true, nearbyOpener, toolsOpen:false, helpOpen:false, hoveredPlaceId:null,
@@ -143,6 +149,17 @@ function savedNearby() {
 function rememberNearby(enabled: boolean) {
   try { window.localStorage.setItem(NEARBY_KEY, enabled ? '1' : '0'); }
   catch (error) { console.warn('Nearby preference applies to this visit only', error); }
+}
+function savedShortlist() {
+  if (typeof window === 'undefined') return [];
+  try {
+    const value = JSON.parse(window.localStorage?.getItem(SHORTLIST_KEY) ?? '[]');
+    return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string').slice(0, 24) : [];
+  } catch (error) { console.warn('Shortlist preference unavailable on this device', error); return []; }
+}
+function rememberShortlist(ids: readonly string[]) {
+  try { window.localStorage.setItem(SHORTLIST_KEY, JSON.stringify(ids)); }
+  catch (error) { console.warn('Shortlist applies to this visit only', error); }
 }
 
 function presetForProject(scope: ProjectScope): CameraPresetId {
@@ -239,6 +256,8 @@ export const useAppStore = create<AppState>((set) => ({
   sectionZ: initialUrl.section?.z ?? 246.7,
   toolsOpen: false,
   finderOpen: false,
+  shortlistOpen: false,
+  shortlistAptIds: savedShortlist(),
   nearbyEnabled: savedNearby() && initialUrl.nearbyEnabled !== false,
   nearbyPanelOpen: false,
   nearbyReturnState:null,
@@ -405,8 +424,22 @@ export const useAppStore = create<AppState>((set) => ({
   setToolsOpen: (toolsOpen) => set((s) => ({ toolsOpen, ...(toolsOpen && dismissNearby), helpOpen: toolsOpen ? false : s.helpOpen })),
   setFinderOpen: (finderOpen) => set((s) => finderOpen === s.finderOpen ? s : ({
     finderOpen,
-    ...(finderOpen && { toolsOpen:false, helpOpen:false, ...dismissNearby }),
+    ...(finderOpen && { shortlistOpen:false, toolsOpen:false, helpOpen:false, ...dismissNearby }),
   })),
+  setShortlistOpen: (shortlistOpen) => set((s) => shortlistOpen === s.shortlistOpen ? s : ({
+    shortlistOpen,
+    ...(shortlistOpen && { finderOpen:false, toolsOpen:false, helpOpen:false, ...dismissNearby }),
+  })),
+  toggleShortlistApt: (aptId) => set((s) => {
+    const shortlisted = s.shortlistAptIds.includes(aptId);
+    const shortlistAptIds = shortlisted ? s.shortlistAptIds.filter(id => id !== aptId) : [...s.shortlistAptIds, aptId].slice(-24);
+    rememberShortlist(shortlistAptIds);
+    return { shortlistAptIds };
+  }),
+  clearShortlist: () => {
+    rememberShortlist([]);
+    set({ shortlistAptIds: [] });
+  },
   setToolsTab: (toolsTab) => set({ toolsTab, toolsOpen: true, ...dismissNearby }),
   setHelpOpen: (helpOpen) => set((s) => ({ helpOpen, ...(helpOpen && dismissNearby), toolsOpen: helpOpen ? false : s.toolsOpen })),
   setProvenanceOpen: (provenanceOpen) => set({ provenanceOpen, ...(provenanceOpen && dismissNearby) }),
